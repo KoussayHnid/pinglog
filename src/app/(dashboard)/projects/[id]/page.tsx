@@ -50,7 +50,7 @@ export default async function ProjectOverviewPage({ params }: ProjectPageProps) 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-400 mb-1">
-            <Link href="/dashboard/projects" className="hover:text-slate-700 transition-colors">
+            <Link href="/projects" className="hover:text-slate-700 transition-colors">
               Projets
             </Link>
             <span>/</span>
@@ -76,7 +76,7 @@ export default async function ProjectOverviewPage({ params }: ProjectPageProps) 
       {/* Quick Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link
-          href={`/dashboard/projects/${project.id}/changelog`}
+          href={`/projects/${project.id}/changelog`}
           className="group block p-5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl shadow-xs transition-all"
         >
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
@@ -99,7 +99,7 @@ export default async function ProjectOverviewPage({ params }: ProjectPageProps) 
         </Link>
 
         <Link
-          href={`/dashboard/projects/${project.id}/feedback`}
+          href={`/projects/${project.id}/feedback`}
           className="group block p-5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl shadow-xs transition-all"
         >
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">

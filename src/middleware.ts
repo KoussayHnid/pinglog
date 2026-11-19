@@ -37,11 +37,11 @@ export async function middleware(request: NextRequest) {
 
   // Redirect authenticated users away from /login
   if (pathname === '/login' && user) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+    return NextResponse.redirect(new URL('/projects', request.url))
   }
 
-  // Protect /dashboard/* routes
-  if (pathname.startsWith('/dashboard') && !user) {
+  // Protect dashboard routes
+  if (pathname.startsWith('/projects') && !user) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
@@ -49,5 +49,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/login'],
+  matcher: ['/projects/:path*', '/login'],
 }

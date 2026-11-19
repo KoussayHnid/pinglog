@@ -45,7 +45,7 @@ export default function LoginPage() {
       if (err) {
         setError(err.message)
       } else if (data.session) {
-        router.push('/dashboard/projects')
+        router.push('/projects')
         router.refresh()
       } else {
         setMessage('Vérifiez votre boîte mail pour confirmer votre inscription.')
@@ -59,7 +59,7 @@ export default function LoginPage() {
       if (err) {
         setError(err.message)
       } else {
-        router.push('/dashboard/projects')
+        router.push('/projects')
         router.refresh()
       }
     }

@@ -20,6 +20,7 @@
   // Derive API host from script source
   var scriptUrl = new URL(currentScript.src, window.location.href);
   var apiBase = scriptUrl.origin;
+  var widgetApiUrl = apiBase + '/api/widget/' + encodeURIComponent(apiKey || '');
   var demoVoted = {};
 
   // Generate lightweight browser fingerprint
@@ -117,7 +118,7 @@
       return;
     }
 
-    fetch(apiBase + '/api/widget?key=' + encodeURIComponent(apiKey))
+    fetch(widgetApiUrl)
       .then(function (res) { return res.json(); })
       .then(function (data) {
         if (data.project) {
@@ -270,7 +271,7 @@
         submitBtn.disabled = true;
         submitBtn.innerText = 'Sending...';
 
-        fetch(apiBase + '/api/widget?key=' + encodeURIComponent(apiKey), {
+        fetch(widgetApiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'submit_feedback', title: title, description: desc }),
@@ -302,7 +303,7 @@
           return;
         }
 
-        fetch(apiBase + '/api/widget?key=' + encodeURIComponent(apiKey), {
+        fetch(widgetApiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'vote', feedback_id: fid, voter_fingerprint: fingerprint }),

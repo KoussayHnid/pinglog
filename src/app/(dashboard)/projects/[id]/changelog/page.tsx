@@ -34,11 +34,11 @@ export default async function ProjectChangelogPage({ params }: ChangelogPageProp
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 text-xs text-slate-400 mb-1">
-            <Link href="/dashboard/projects" className="hover:text-slate-700 transition-colors">
+            <Link href="/projects" className="hover:text-slate-700 transition-colors">
               Projets
             </Link>
             <span>/</span>
-            <Link href={`/dashboard/projects/${project.id}`} className="hover:text-slate-700 transition-colors">
+            <Link href={`/projects/${project.id}`} className="hover:text-slate-700 transition-colors">
               {project.name}
             </Link>
             <span>/</span>

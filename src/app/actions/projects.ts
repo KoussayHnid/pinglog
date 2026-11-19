@@ -130,7 +130,7 @@ export async function createProject(formData: FormData) {
     return { error: error.message }
   }
 
-  revalidatePath('/dashboard/projects')
+  revalidatePath('/projects')
   return { data: data as Project }
 }
 
@@ -198,8 +198,8 @@ export async function updateProject(id: string, formData: FormData) {
     return { error: error.message }
   }
 
-  revalidatePath(`/dashboard/projects/${id}`)
-  revalidatePath('/dashboard/projects')
+  revalidatePath(`/projects/${id}`)
+  revalidatePath('/projects')
   return { success: true }
 }
 
@@ -220,8 +220,8 @@ export async function deleteProject(id: string) {
     return { error: error.message }
   }
 
-  revalidatePath('/dashboard/projects')
-  redirect('/dashboard/projects')
+  revalidatePath('/projects')
+  redirect('/projects')
 }
 
 export async function regenerateApiKey(projectId: string) {
@@ -252,6 +252,6 @@ export async function regenerateApiKey(projectId: string) {
     return { error: error.message }
   }
 
-  revalidatePath(`/dashboard/projects/${projectId}`)
+  revalidatePath(`/projects/${projectId}`)
   return { data: { api_key: data.api_key } }
 }

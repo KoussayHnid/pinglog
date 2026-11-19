@@ -1,89 +1,90 @@
-<<<<<<< HEAD
 # PingLog
 
-> Micro-SaaS B2B — Public changelog & feedback widget for your products.
+PingLog is a B2B SaaS changelog and feedback widget. Teams can publish product updates, collect feedback, and let users vote on roadmap ideas.
 
 ## Stack
 
-| Couche | Choix |
-|---|---|
-| Framework | Next.js 15 (App Router) |
-| Langage | TypeScript |
-| Style | Tailwind CSS |
-| Backend / DB | Supabase (PostgreSQL + Auth + Storage) |
-| Déploiement | Vercel |
+- Next.js 16 App Router, React, and TypeScript
+- Tailwind CSS 4
+- Supabase Auth and PostgreSQL
+- Lemon Squeezy subscriptions
+- Vercel deployment
 
-## Démarrage rapide
+## Local development
 
-```bash
-# 1. Variables d'environnement
-cp .env.example .env.local
-# → renseigner NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY et SUPABASE_SERVICE_ROLE_KEY
-# → configurer NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL et LEMONSQUEEZY_WEBHOOK_SECRET pour les paiements
+1. Copy the environment template:
 
-# 2. Dépendances
-npm install
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
 
-# 3. Appliquer le schéma SQL
-# Dans le SQL Editor de Supabase, coller le contenu de supabase/schema.sql
+2. Set the required Supabase values in `.env.local`:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or Supabase publishable key)
+   - `SUPABASE_SERVICE_ROLE_KEY`
 
-# 4. Lancer le serveur de dev
-npm run dev
+3. Install dependencies and start the development server:
+
+   ```powershell
+   npm install
+   npm run dev
+   ```
+
+4. Open `http://localhost:3000`.
+
+Run the production checks before deployment:
+
+```powershell
+npm run lint
+npm run build
 ```
 
-## Structure
+## Supabase setup
 
-```
-pinglog/
-├── src/
-│   ├── app/                # Routes App Router
-│   │   ├── (dashboard)/    # Pages authentifiées (layout protégé)
-│   │   ├── (public)/       # Widget public (changelog, feedback)
-│   │   └── api/            # Route Handlers Next.js
-│   ├── components/
-│   │   ├── ui/             # Composants génériques
-│   │   ├── changelog/
-│   │   └── feedback/
-│   ├── lib/
-│   │   ├── supabase/       # Clients server / browser
-│   │   └── utils.ts
-│   └── types/              # Types TypeScript dérivés du schéma
-├── supabase/
-│   └── schema.sql          # Schéma complet + RLS
-└── .env.example
+- For a new database, apply `supabase/schema.sql`.
+- For an existing PingLog database, apply `supabase/migrations/20261113000000_subscriptions_and_plan_limits.sql`.
+- In **Authentication → URL Configuration**, add `http://localhost:3000/auth/callback` to the allowed redirect URLs. Add the production callback URL when deploying.
+- To enable Google sign-in, configure the Google OAuth client ID and secret under **Authentication → Sign In / Providers → Google**. Set Google's authorized redirect URI to the Supabase callback URL shown on that provider page.
+
+Keep `SUPABASE_SERVICE_ROLE_KEY` on the server and out of client-side code.
+
+## Widget
+
+The widget is loaded using a one-line script tag:
+
+```html
+<script src="https://YOUR_PINGLOG_DOMAIN/widget.js" data-key="YOUR_PROJECT_API_KEY" async></script>
 ```
 
-## Schéma de données
+The widget calls `/api/widget/[apiKey]`. The legacy `/api/widget?key=...` endpoint remains supported. CORS allows cross-origin GET requests and preflights; POST is also allowed because the widget uses it to submit feedback and votes.
 
+## Plans and billing
+
+- Free: one project, up to 10 changelog entries, and a PingLog attribution link.
+- Pro: unlimited projects and changelog entries, custom widget colors, and no attribution link.
+
+To enable Lemon Squeezy billing, configure:
+
+- `NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL`: the Pro checkout URL.
+- `LEMONSQUEEZY_WEBHOOK_SECRET`: the webhook signing secret.
+
+Configure Lemon Squeezy to send `subscription_created`, `subscription_updated`, and `subscription_cancelled` events to:
+
+```text
+https://YOUR_PINGLOG_DOMAIN/api/webhooks/lemonsqueezy
 ```
-projects ──< changelogs
-         ──< feedback_items ──< votes
-```
 
-### RLS Summary
+The webhook validates the `X-Signature` HMAC before updating the matching Supabase subscription. Only active or trial subscriptions grant Pro access.
 
-| Table | SELECT | INSERT | UPDATE | DELETE |
-|---|---|---|---|---|
-| `projects` | owner | owner | owner | owner |
-| `changelogs` | public (api_key) + owner | owner | owner | owner |
-| `feedback_items` | public (api_key) + owner | public (api_key) + owner | owner | owner |
-| `votes` | public (api_key) + owner | public (anti-spam fingerprint) | — | owner |
-| `subscriptions` | owner | webhook/service role | webhook/service role | — |
+## Environment variables
 
-## Plans et paiements
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anon or publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-side widget and webhook database operations |
+| `NEXT_PUBLIC_APP_URL` | Recommended in production | Public application origin used in dashboard install snippets |
+| `NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL` | For billing | Pro checkout URL |
+| `LEMONSQUEEZY_WEBHOOK_SECRET` | For billing | Lemon Squeezy webhook signature secret |
 
-Le plan Free est limité à un projet et 10 entrées Changelog, avec le lien « Powered by PingLog » dans le widget.
-Le plan Pro ($19/mois) débloque projets et entrées illimités, les couleurs personnalisées et le widget sans badge.
-Les limites sont vérifiées dans les actions serveur et par des triggers PostgreSQL.
-
-Pour activer les paiements :
-
-1. Appliquer `supabase/schema.sql` (ou la migration `supabase/migrations/20261113000000_subscriptions_and_plan_limits.sql` sur une base existante).
-2. Définir `NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL` avec l'URL de checkout du variant Pro et `LEMONSQUEEZY_WEBHOOK_SECRET` avec le secret de signature.
-3. Configurer dans Lemon Squeezy le webhook `POST /api/webhooks/lemonsqueezy` pour `subscription_created`, `subscription_updated` et `subscription_cancelled`.
-4. Conserver `SUPABASE_SERVICE_ROLE_KEY` côté serveur uniquement. Le checkout transmet l'ID Supabase de l'utilisateur dans `checkout[custom][user_id]`.
-
-Les statuts `active` donnent accès au plan Pro. Les abonnements `past_due` ou annulés reviennent aux limites Free.
-=======
-# pinglog
->>>>>>> origin/main
+Set production values in Vercel's project environment settings. Do not commit `.env.local` or expose server secrets through `NEXT_PUBLIC_` variables.

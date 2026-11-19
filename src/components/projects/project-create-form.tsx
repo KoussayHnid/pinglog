@@ -58,7 +58,7 @@ export function ProjectCreateForm({
       setName('')
       setDomain('')
       setAccentColor('#4f46e5')
-      router.push(`/dashboard/projects/${result.data.id}`)
+      router.push(`/projects/${result.data.id}`)
       router.refresh()
     }
   }

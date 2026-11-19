@@ -53,8 +53,8 @@ export async function updateFeedbackStatus(
     return { error: error.message }
   }
 
-  revalidatePath(`/dashboard/projects/${projectId}/feedback`)
-  revalidatePath(`/dashboard/projects/${projectId}`)
+  revalidatePath(`/projects/${projectId}/feedback`)
+  revalidatePath(`/projects/${projectId}`)
   return { success: true }
 }
 
@@ -75,8 +75,7 @@ export async function deleteFeedbackItem(id: string, projectId: string) {
     return { error: error.message }
   }
 
-  revalidatePath(`/dashboard/projects/${projectId}/feedback`)
-  revalidatePath(`/dashboard/projects/${projectId}`)
+  revalidatePath(`/projects/${projectId}/feedback`)
+  revalidatePath(`/projects/${projectId}`)
   return { success: true }
 }
-

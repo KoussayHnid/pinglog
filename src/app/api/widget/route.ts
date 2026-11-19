@@ -163,6 +163,6 @@ export async function POST(request: Request) {
 
 export async function OPTIONS() {
   return withCors(new Response(null, {
-    status: 204,
+    status: 200,
   }))
 }

@@ -12,8 +12,8 @@ interface SidebarProps {
 export function Sidebar({ projectId: propProjectId }: SidebarProps) {
   const pathname = usePathname()
 
-  // Extract projectId from path /dashboard/projects/[id]
-  const match = pathname.match(/\/dashboard\/projects\/([^\/]+)/)
+  // Extract projectId from path /projects/[id]
+  const match = pathname.match(/\/projects\/([^\/]+)/)
   const currentProjectId = propProjectId || (match ? match[1] : undefined)
 
   return (
@@ -30,10 +30,10 @@ export function Sidebar({ projectId: propProjectId }: SidebarProps) {
             Menu
           </div>
           <Link
-            href="/dashboard/projects"
+            href="/projects"
             className={cn(
               'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
-              pathname === '/dashboard/projects'
+              pathname === '/projects'
                 ? 'bg-slate-100 text-slate-900'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             )}
@@ -58,10 +58,10 @@ export function Sidebar({ projectId: propProjectId }: SidebarProps) {
             </div>
             <div className="space-y-0.5">
               <Link
-                href={`/dashboard/projects/${currentProjectId}`}
+                href={`/projects/${currentProjectId}`}
                 className={cn(
                   'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
-                  pathname === `/dashboard/projects/${currentProjectId}`
+                  pathname === `/projects/${currentProjectId}`
                     ? 'bg-slate-100 text-slate-900'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                 )}
@@ -82,7 +82,7 @@ export function Sidebar({ projectId: propProjectId }: SidebarProps) {
               </Link>
 
               <Link
-                href={`/dashboard/projects/${currentProjectId}/changelog`}
+                href={`/projects/${currentProjectId}/changelog`}
                 className={cn(
                   'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
                   pathname.includes('/changelog')
@@ -103,7 +103,7 @@ export function Sidebar({ projectId: propProjectId }: SidebarProps) {
               </Link>
 
               <Link
-                href={`/dashboard/projects/${currentProjectId}/feedback`}
+                href={`/projects/${currentProjectId}/feedback`}
                 className={cn(
                   'flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
                   pathname.includes('/feedback')
