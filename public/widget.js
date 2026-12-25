@@ -43,6 +43,11 @@
   var isOpen = false;
   var currentTab = 'changelog';
   var widgetData = null;
+  var realtimeSocket = null;
+  var realtimeHeartbeat = null;
+  var realtimeReconnectTimer = null;
+  var realtimeRef = 0;
+  var realtimeTopic = null;
 
   // Create UI elements
   var container = document.createElement('div');
@@ -127,11 +132,90 @@
             triggerBtn.style.backgroundColor = data.project.accent_color;
           }
           renderContent();
+          connectRealtime();
         }
       })
       .catch(function (err) {
         console.error('[PingLog] Erreur lors du chargement des données:', err);
       });
+  }
+
+  function connectRealtime() {
+    if (!widgetData || !widgetData.realtime || !widgetData.realtime.url || !widgetData.realtime.anonKey) {
+      return;
+    }
+    if (realtimeSocket && (realtimeSocket.readyState === WebSocket.OPEN || realtimeSocket.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
+
+    clearTimeout(realtimeReconnectTimer);
+    clearInterval(realtimeHeartbeat);
+
+    var realtimeUrl = widgetData.realtime.url.replace(/^http/, 'ws');
+    realtimeUrl = realtimeUrl.replace(/\/$/, '') + '/realtime/v1/websocket?apikey=' +
+      encodeURIComponent(widgetData.realtime.anonKey) + '&vsn=1.0.0';
+
+    try {
+      realtimeSocket = new WebSocket(realtimeUrl);
+    } catch (err) {
+      console.warn('[PingLog] WebSocket non disponible:', err);
+      return;
+    }
+
+    realtimeSocket.onopen = function () {
+      realtimeRef += 1;
+      realtimeTopic = 'realtime:pinglog-' + widgetData.project.id;
+      var joinRef = String(realtimeRef);
+      realtimeSocket.send(JSON.stringify({
+        topic: realtimeTopic,
+        event: 'phx_join',
+        payload: {
+          config: {
+            postgres_changes: [
+              { event: '*', schema: 'public', table: 'changelogs', filter: 'project_id=eq.' + widgetData.project.id },
+              { event: '*', schema: 'public', table: 'feedback_items', filter: 'project_id=eq.' + widgetData.project.id },
+            ],
+          },
+        },
+        ref: joinRef,
+        join_ref: joinRef,
+      }));
+
+      realtimeHeartbeat = setInterval(function () {
+        if (!realtimeSocket || realtimeSocket.readyState !== WebSocket.OPEN) return;
+        realtimeRef += 1;
+        realtimeSocket.send(JSON.stringify({
+          topic: 'phoenix',
+          event: 'heartbeat',
+          payload: {},
+          ref: String(realtimeRef),
+        }));
+      }, 30000);
+    };
+
+    realtimeSocket.onmessage = function (message) {
+      var payload;
+      try {
+        payload = JSON.parse(message.data);
+      } catch {
+        return;
+      }
+
+      if (payload.event === 'postgres_changes') {
+        loadData();
+      }
+    };
+
+    realtimeSocket.onclose = function () {
+      clearInterval(realtimeHeartbeat);
+      realtimeReconnectTimer = setTimeout(connectRealtime, 3000);
+    };
+
+    realtimeSocket.onerror = function () {
+      if (realtimeSocket && realtimeSocket.readyState !== WebSocket.CLOSED) {
+        realtimeSocket.close();
+      }
+    };
   }
 
   function renderContent() {

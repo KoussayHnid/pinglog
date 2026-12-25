@@ -74,6 +74,13 @@ export async function GET(request: Request) {
       plan: isPro ? 'pro' : 'free',
       changelogs: changelogs || [],
       feedback: feedback || [],
+      realtime: {
+        url: process.env.NEXT_PUBLIC_SUPABASE_URL || null,
+        anonKey:
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+          process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+          null,
+      },
     },
   ))
 }

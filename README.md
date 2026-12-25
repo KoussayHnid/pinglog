@@ -2,11 +2,18 @@
 
 PingLog is a B2B SaaS changelog and feedback widget. Teams can publish product updates, collect feedback, and let users vote on roadmap ideas.
 
+![PingLog landing page preview](./public/pinglog-preview.png)
+
+## Authentication preview
+
+![PingLog login page preview](./public/pinglog-login-preview.png)
+
 ## Stack
 
 - Next.js 16 App Router, React, and TypeScript
 - Tailwind CSS 4
 - Supabase Auth and PostgreSQL
+- Supabase Realtime WebSockets
 - Lemon Squeezy subscriptions
 - Vercel deployment
 
@@ -38,6 +45,22 @@ Run the production checks before deployment:
 npm run lint
 npm run build
 ```
+
+## Temps réel avec WebSockets
+
+PingLog utilise Supabase Realtime pour pousser automatiquement les nouvelles mises à jour du changelog, les suggestions et les changements de statut vers les widgets ouverts.
+
+1. Ajoutez les variables publiques dans `.env.local` :
+
+   ```text
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_OR_PUBLISHABLE_KEY
+   ```
+
+2. Appliquez `supabase/migrations/20261225000000_enable_realtime.sql` dans Supabase.
+3. Activez également les tables `changelogs` et `feedback_items` dans **Supabase → Database → Replication** si vous gérez la publication manuellement.
+
+Le widget lit la configuration publique Supabase depuis `/api/widget/[apiKey]`, ouvre un WebSocket natif vers `realtime/v1/websocket`, puis recharge les données dès qu'un changement PostgreSQL est reçu. Le widget se reconnecte automatiquement toutes les 3 secondes après une perte de connexion.
 
 ## Supabase setup
 
