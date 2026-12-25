@@ -46,21 +46,21 @@ npm run lint
 npm run build
 ```
 
-## Temps réel avec WebSockets
+## Real-time updates with WebSockets
 
-PingLog utilise Supabase Realtime pour pousser automatiquement les nouvelles mises à jour du changelog, les suggestions et les changements de statut vers les widgets ouverts.
+PingLog uses Supabase Realtime to automatically deliver new changelog updates, feedback submissions, and status changes to open widgets.
 
-1. Ajoutez les variables publiques dans `.env.local` :
+1. Add the public Supabase variables to `.env.local`:
 
    ```text
    NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_OR_PUBLISHABLE_KEY
    ```
 
-2. Appliquez `supabase/migrations/20261225000000_enable_realtime.sql` dans Supabase.
-3. Activez également les tables `changelogs` et `feedback_items` dans **Supabase → Database → Replication** si vous gérez la publication manuellement.
+2. Apply `supabase/migrations/20261225000000_enable_realtime.sql` to your Supabase database.
+3. If you manage database publications manually, also enable the `changelogs` and `feedback_items` tables in **Supabase → Database → Replication**.
 
-Le widget lit la configuration publique Supabase depuis `/api/widget/[apiKey]`, ouvre un WebSocket natif vers `realtime/v1/websocket`, puis recharge les données dès qu'un changement PostgreSQL est reçu. Le widget se reconnecte automatiquement toutes les 3 secondes après une perte de connexion.
+The widget reads the public Supabase configuration from `/api/widget/[apiKey]`, opens a native WebSocket connection to `realtime/v1/websocket`, and reloads its data when it receives a PostgreSQL change. It automatically attempts to reconnect every 3 seconds if the connection is lost.
 
 ## Supabase setup
 
